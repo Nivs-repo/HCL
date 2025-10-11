@@ -13,7 +13,6 @@ import java.util.Collection;
 @Component
 public class LoggingAspect {
 
-    // Pointcut for all methods in controller, service, repository packages
     @Pointcut("execution(* com.hcl.hackathon..controller..*(..)) || " +
               "execution(* com.hcl.hackathon..service..*(..)) || " +
               "execution(* com.hcl.hackathon..repository..*(..))")
@@ -62,7 +61,6 @@ public class LoggingAspect {
                 ex.getMessage(), ex);
     }
 
-    // Helper method to infer layer from package name
     private String getLayerName(String fullClassName) {
         if (fullClassName.contains(".controller.")) {
             return "Controller";
