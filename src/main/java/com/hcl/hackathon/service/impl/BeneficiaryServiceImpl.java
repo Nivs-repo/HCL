@@ -26,7 +26,7 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     @Override
     public List<BeneficiaryDTO> getBeneficiariesByCustomerId(Long customerId) {
         Customer customer = customerRepository.findById(customerId)
-                .orElseThrow(() -> new BusinessException("Customer not found", "Customer not found"));
+                .orElseThrow(() -> new BusinessException("404", "Customer not found"));
 
         return customer.getBeneficiaries().stream()
                 .map(this::convertToDto)
