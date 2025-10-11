@@ -24,7 +24,7 @@ public class BeneficiaryController {
 
     @GetMapping("/customer/{customerId}")
     public ResponseEntity<?> getBeneficiariesByCustomerId(@PathVariable Long customerId) {
-    	List<BeneficiaryDTO> beneficiaries = beneficiaryService.getBeneficiariesByCustomerId(customerId);
+    	List<Beneficiary> beneficiaries = beneficiaryService.getBeneficiariesByCustomerId(customerId);
 
         var responseBody = new java.util.HashMap<String, Object>();
         responseBody.put("customerId", customerId);

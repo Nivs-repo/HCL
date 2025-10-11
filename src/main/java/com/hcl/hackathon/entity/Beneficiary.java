@@ -1,45 +1,38 @@
 package com.hcl.hackathon.entity;
 
 import jakarta.persistence.*;
+import lombok.Data;
+
 import java.time.LocalDateTime;
-import java.util.Set;
-import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 
 @Entity
 @Table(name = "beneficiary")
-@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
+@Data
 public class Beneficiary {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "beneficiary_id")
     private Long beneficiaryId;
 
+    @Column(name = "beneficiary_name", nullable = false)
     private String beneficiaryName;
+
+    @Column(name = "beneficiary_account_number", nullable = false)
     private String beneficiaryAccountNumber;
-    private String accountType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "account_type", nullable = false)
+    private AccountType accountType;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @ManyToMany(mappedBy = "beneficiaries")
-    private Set<Customer> customer;
-
-    // getters and setters
-    public Long getId() { return beneficiaryId; }
-    public void setId(Long id) { this.beneficiaryId = id; }
-
-    public String getBeneficiaryName() { return beneficiaryName; }
-    public void setBeneficiaryName(String beneficiaryName) { this.beneficiaryName = beneficiaryName; }
-
-    public String getBeneficiaryAccountNumber() { return beneficiaryAccountNumber; }
-    public void setBeneficiaryAccountNumber(String beneficiaryAccountNumber) { this.beneficiaryAccountNumber = beneficiaryAccountNumber; }
-
-    public String getAccountType() { return accountType; }
-    public void setAccountType(String accountType) { this.accountType = accountType; }
-
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-
-    public Set<Customer> getCustomers() { return customer; }
-    public void setCustomers(Set<Customer> customers) { this.customer = customers; }
+    // Many-to-one relationship: Many Beneficiaries can belong to one Customer
+    @ManyToOne
+    @JoinColumn(name = "customer_id")  // Links to the customer_beneficiary mapping table
+    @JsonIgnore
+    private Customer customer;
 }

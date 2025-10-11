@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 @Data
 public class Transac {
     
+	
 	@Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long transactionId;
@@ -22,5 +23,12 @@ public class Transac {
     private String remarks;
     private String transactionType;
     private Date transactionDate;
+    
+    public Transac(Long accountId, BigDecimal amount, String remarks, String transactionType) {
+		this.accountId = accountId;
+		this.amount = amount;
+		this.remarks = remarks;
+		this.transactionType = transactionType;
+	}
 
 }

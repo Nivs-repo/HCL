@@ -11,7 +11,7 @@ import com.hcl.hackathon.entity.Beneficiary;
 @Repository
 public interface BeneficiaryRepository extends JpaRepository<Beneficiary, Long> {
 
-    List<Beneficiary> findByCustomerId(Long customerId);
+	List<Beneficiary> findByCustomer_customerId(Long customerId);
     
     Optional<Beneficiary> findByBeneficiaryAccountNumber(String accountNumber);
     

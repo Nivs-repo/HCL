@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.hcl.hackathon.dto.FundTransferRequest;
 import com.hcl.hackathon.entity.Account;
 import com.hcl.hackathon.entity.Beneficiary;
 import com.hcl.hackathon.entity.Customer;
@@ -36,9 +37,9 @@ public class FundTransferServiceImpl implements FundTransferService {
     private OTPService otpService; // Hypothetical service for OTP validation
 
     @Override
-    public String transferFunds(Long customerId, String beneficiaryAccountNumber, BigDecimal amount, String remarks, String otp) {
+    public String transferFunds(FundTransferRequest fundTransferRequest) {
         // Validate customer
-        Optional<Customer> customerOpt = customerRepository.findById(customerId);
+        Optional<Customer> customerOpt = customerRepository.findById(fundTransferRequest.getCustomerId());
         if (customerOpt.isEmpty()) {
             return "Customer not found.";
         }
@@ -46,7 +47,7 @@ public class FundTransferServiceImpl implements FundTransferService {
         Customer customer = customerOpt.get();
 
         // Validate beneficiary
-        Optional<Beneficiary> beneficiaryOpt = beneficiaryRepository.findByBeneficiaryAccountNumber(beneficiaryAccountNumber);
+        Optional<Beneficiary> beneficiaryOpt = beneficiaryRepository.findByBeneficiaryAccountNumber(fundTransferRequest.getBeneficiaryAccountNumber());
         if (beneficiaryOpt.isEmpty()) {
             return "Beneficiary not found.";
         }
@@ -62,35 +63,35 @@ public class FundTransferServiceImpl implements FundTransferService {
         Account customerAccount = customerAccountOpt.get();
 
         // Check if sufficient balance
-        if (customerAccount.getAvailableBalance().compareTo(amount) < 0) {
+        if (customerAccount.getAvailableBalance().compareTo(fundTransferRequest.getAmount()) < 0) {
             return "Insufficient balance.";
         }
 
         // Validate OTP using third-party service
-        boolean isOtpValid = otpService.validateOtp(customer.getEmail(), otp); // You would call the third-party API here.
+        boolean isOtpValid = otpService.validateOtp(customer.getEmail(), fundTransferRequest.getOtp()); // You would call the third-party API here.
         if (!isOtpValid) {
             return "Invalid OTP.";
         }
 
         // Process the Transac (Debit the customer account and Credit the beneficiary account)
         // Debit the customer account
-        customerAccount.setAvailableBalance(customerAccount.getAvailableBalance().subtract(amount));
+        customerAccount.setAvailableBalance(customerAccount.getAvailableBalance().subtract(fundTransferRequest.getAmount()));
         accountRepository.save(customerAccount);
 
         // Credit the beneficiary account (Assume beneficiary has an account)
-        Optional<Account> beneficiaryAccountOpt = accountRepository.findByAccountNumber(beneficiaryAccountNumber);
+        Optional<Account> beneficiaryAccountOpt = accountRepository.findByAccountNumber(fundTransferRequest.getBeneficiaryAccountNumber());
         if (beneficiaryAccountOpt.isEmpty()) {
             return "Beneficiary's account not found.";
         }
         Account beneficiaryAccount = beneficiaryAccountOpt.get();
-        beneficiaryAccount.setAvailableBalance(beneficiaryAccount.getAvailableBalance().add(amount));
+        beneficiaryAccount.setAvailableBalance(beneficiaryAccount.getAvailableBalance().add(fundTransferRequest.getAmount()));
         accountRepository.save(beneficiaryAccount);
 
         // Create the Transac records
-        Transac customerTransaction = new Transac(customerAccount.getId(), amount, remarks, "DR");
+        Transac customerTransaction = new Transac(customerAccount.getAccountId(), fundTransferRequest.getAmount(), fundTransferRequest.getRemarks(), "DR");
         transactionRepository.save(customerTransaction);
 
-        Transac beneficiaryTransaction = new Transac(beneficiaryAccount.getId(), amount, remarks, "CR");
+        Transac beneficiaryTransaction = new Transac(beneficiaryAccount.getAccountId(), fundTransferRequest.getAmount(), fundTransferRequest.getRemarks(), "CR");
         transactionRepository.save(beneficiaryTransaction);
 
         return "Transfer successful.";

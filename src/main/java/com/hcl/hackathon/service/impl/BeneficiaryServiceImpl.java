@@ -24,21 +24,19 @@ public class BeneficiaryServiceImpl implements BeneficiaryService {
     private final CustomerRepository customerRepository;
 
     @Override
-    public List<BeneficiaryDTO> getBeneficiariesByCustomerId(Long customerId) {
+    public List<Beneficiary> getBeneficiariesByCustomerId(Long customerId) {
         Customer customer = customerRepository.findById(customerId)
                 .orElseThrow(() -> new BusinessException("404", "Customer not found"));
 
-        return customer.getBeneficiaries().stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
+        return beneficiaryRepository.findByCustomer_customerId(customerId);
     }
 
     private BeneficiaryDTO convertToDto(Beneficiary b) {
         BeneficiaryDTO dto = new BeneficiaryDTO();
-        dto.setBeneficiaryId(b.getId());
+        dto.setBeneficiaryId(b.getBeneficiaryId());
         dto.setBeneficiaryName(b.getBeneficiaryName());
         dto.setBeneficiaryAccountNumber(b.getBeneficiaryAccountNumber());
-        dto.setAccountType(b.getAccountType());
+        dto.setAccountType(b.getAccountType().name());
         dto.setCreatedAt(b.getCreatedAt());
         return dto;
     }
